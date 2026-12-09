@@ -11,7 +11,7 @@ export interface Props {
 }
 
 const { post, headings } = Astro.props;
-const { title, description, pubDate, updatedDate, category, tags, heroImage, testedVersion, sources } =
+const { title, description, pubDate, updatedDate, category, tags, heroImage, heroImageAlt, testedVersion, faq, sources } =
   post.data;
 
 const readMinutes = estimateReadingTime(post.body);
@@ -69,6 +69,18 @@ const jsonLd = {
         },
       ],
     },
+    ...(faq && faq.length > 0
+      ? [
+          {
+            '@type': 'FAQPage',
+            mainEntity: faq.map(({ q, a }) => ({
+              '@type': 'Question',
+              name: q,
+              acceptedAnswer: { '@type': 'Answer', text: a },
+            })),
+          },
+        ]
+      : []),
   ],
 };
 ---
@@ -77,6 +89,7 @@ const jsonLd = {
   title={title}
   description={description}
   image={heroImage}
+  imageAlt={heroImageAlt ?? title}
   type="article"
   pubDate={pubDate}
   updatedDate={updatedDate}
@@ -109,8 +122,8 @@ const jsonLd = {
 
         {
           testedVersion && (
-            <span class="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono font-medium text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-left font-mono font-medium break-words text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
               Tested: {testedVersion}
             </span>
           )
@@ -145,9 +158,10 @@ const jsonLd = {
         <div class="mt-8 max-w-3xl overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
           <img
             src={heroImage}
-            alt={title}
-            class="h-auto w-full object-cover"
+            alt={heroImageAlt ?? title}
+            class="aspect-[16/9] h-auto w-full object-cover"
             loading="eager"
+            fetchpriority="high"
             decoding="async"
           />
         </div>

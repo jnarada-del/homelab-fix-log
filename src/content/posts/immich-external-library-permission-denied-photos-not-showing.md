@@ -9,7 +9,16 @@ tags:
   - permissions
   - docker
   - nfs
-testedVersion: "Immich v3.4.2 (stable), v4.0.0-rc.0 – v4.0.0-rc.1 (pre-release)"
+testedVersion: "Immich v3.4.2 / v4.0.0-rc.1"
+heroImage: "/images/immich-external-library-permission-denied.jpg"
+heroImageAlt: "Isometric illustration of a NAS drive array linked through a locked folder to a Docker container, showing the Immich external library permission denied (EACCES) error"
+faq:
+  - q: "Do I need to restart Immich after fixing the permissions?"
+    a: "No. chown, chmod, Synology ACL and NFS squash changes apply to the next read, so fix the storage layer and run Administration → External Libraries → Scan All Libraries. Restart the stack only when you changed the container's user: directive or its mounts, because those are read at container start."
+  - q: "Why do only some folders import while others are silently skipped?"
+    a: "On the stable v3.x line the scan uses fast-glob, which aborts the whole library job when a single directory raises EACCES. Photos in folders that sort after the unreadable one are never queued, so the library looks partially imported. Immich v4.0.0-rc.0 and later log Unable to walk <path> and keep scanning the rest."
+  - q: "Does upgrading to Immich v4.0.0 get rid of permission errors?"
+    a: "No. The walkrs scan change lets a scan survive an unreadable folder, but it cannot read files the kernel denies. The container's UID still needs read and traverse permission. Upgrade on purpose, with database and library backups, not as a permissions workaround."
 sources:
   - title: "Immich Docs — External Libraries"
     url: "https://docs.immich.app/features/libraries"
@@ -33,6 +42,8 @@ sources:
     url: "https://man7.org/linux/man-pages/man5/exports.5.html"
 draft: false
 ---
+
+**Short answer:** Immich throws `EACCES: permission denied, scandir` when the server container's effective UID cannot read or traverse the mounted library — or when a Synology DSM ACL or an NFS `root_squash` policy overrides the bits you see on the host. Fix the layer that actually denies the read (`chown` to the container UID plus `chmod -R a+rX`, a DSM ACL entry with inheritance, or an NFS `anonuid` mapping), then run a full library scan. On Immich v3.x, also hunt down a single unreadable subfolder: one `EACCES` aborts the entire job and hides every photo that sorts after it.
 
 Your Immich external library imports nothing, or only *some* of the folders you mounted, and the server log is full of `EACCES: permission denied, scandir ...`. The mount is there, the path is correct, but the photos never appear in the timeline.
 
@@ -273,3 +284,17 @@ Verification checklist:
 ## Summary
 
 `EACCES` in an Immich external library is a two-part problem: the permission itself, and — on v3.x — a walker that turns one bad directory into a failed job and missing photos. Prove the identity and readability from inside the container, fix the layer that actually denies access (POSIX bits, Docker `user:`, DSM ACL, or NFS squash), and use exclusion patterns only for folders that must stay closed. On v4.0.0-rc.0 and later the scan survives the bad folder, which makes the remaining permission problem visible instead of silent.
+
+## Frequently asked questions
+
+### Do I need to restart Immich after fixing the permissions?
+
+No. `chown`, `chmod`, Synology ACL and NFS squash changes apply to the next read, so fix the storage layer and run **Administration → External Libraries → Scan All Libraries**. Restart the stack only when you changed the container's `user:` directive or its mounts, because those are read at container start.
+
+### Why do only some folders import while others are silently skipped?
+
+On the stable v3.x line the scan uses `fast-glob`, which aborts the whole library job when a single directory raises `EACCES`. Photos in folders that sort after the unreadable one are never queued, so the library looks partially imported. Immich v4.0.0-rc.0 and later log `Unable to walk <path>` and keep scanning the rest.
+
+### Does upgrading to Immich v4.0.0 get rid of permission errors?
+
+No. The walkrs scan change lets a scan survive an unreadable folder, but it cannot read files the kernel denies. The container's UID still needs read and traverse permission. Upgrade on purpose, with database and library backups — not as a permissions workaround.

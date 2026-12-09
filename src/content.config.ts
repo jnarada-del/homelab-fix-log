@@ -16,7 +16,16 @@ const posts = defineCollection({
     category: z.enum(CATEGORIES),
     tags: z.array(z.string().min(1)).min(1),
     heroImage: z.string().optional(),
+    heroImageAlt: z.string().optional(),
     testedVersion: z.string().optional(),
+    faq: z
+      .array(
+        z.object({
+          q: z.string().min(1),
+          a: z.string().min(1),
+        })
+      )
+      .optional(),
     sources: z
       .array(
         z.object({
