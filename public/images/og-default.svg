@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0F172A"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="#1E293B" stroke="#334155" stroke-width="2"/>
+  <rect x="112" y="128" width="76" height="76" rx="16" fill="#10B981" fill-opacity="0.15" stroke="#10B981" stroke-opacity="0.4" stroke-width="2"/>
+  <text x="150" y="178" text-anchor="middle" fill="#34D399" font-family="monospace" font-size="34" font-weight="700">&gt;_</text>
+  <text x="112" y="275" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="54" font-weight="700">Homelab Fix Log</text>
+  <text x="112" y="335" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="28">Version-verified troubleshooting guides for self-hosted infrastructure</text>
+  <text x="112" y="470" fill="#34D399" font-family="monospace" font-size="22">Home Assistant • Immich • Proxmox • Docker • Mini PCs</text>
+</svg>

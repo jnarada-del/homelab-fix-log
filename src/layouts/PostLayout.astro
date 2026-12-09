@@ -1,0 +1,285 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import TableOfContents, { type Heading } from '../components/TableOfContents.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { SITE } from '../config';
+import { formatDate, estimateReadingTime, slugify, type BlogPost } from '../utils/posts';
+
+export interface Props {
+  post: BlogPost;
+  headings: Heading[];
+}
+
+const { post, headings } = Astro.props;
+const { title, description, pubDate, updatedDate, category, tags, heroImage, testedVersion, sources } =
+  post.data;
+
+const readMinutes = estimateReadingTime(post.body);
+const postUrl = new URL(`/blog/${post.id}/`, SITE.siteUrl).href;
+const categoryUrl = new URL(`/categories/${slugify(category)}/`, SITE.siteUrl).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TechArticle',
+      headline: title,
+      description,
+      url: postUrl,
+      datePublished: pubDate.toISOString(),
+      dateModified: (updatedDate ?? pubDate).toISOString(),
+      author: {
+        '@type': 'Organization',
+        name: SITE.author,
+        url: SITE.siteUrl,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: SITE.title,
+        url: SITE.siteUrl,
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': postUrl,
+      },
+      articleSection: category,
+      keywords: tags.join(', '),
+      ...(heroImage ? { image: new URL(heroImage, SITE.siteUrl).href } : {}),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: SITE.siteUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: category,
+          item: categoryUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: title,
+          item: postUrl,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={heroImage}
+  type="article"
+  pubDate={pubDate}
+  updatedDate={updatedDate}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <!-- Breadcrumbs -->
+    <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <a href="/" class="hover:text-emerald-600 dark:hover:text-emerald-400">Home</a>
+      <span aria-hidden="true">/</span>
+      <a
+        href={`/categories/${slugify(category)}/`}
+        class="hover:text-emerald-600 dark:hover:text-emerald-400"
+      >
+        {category}
+      </a>
+      <span aria-hidden="true">/</span>
+      <span class="truncate text-slate-700 dark:text-slate-300">{title}</span>
+    </nav>
+
+    <!-- Post Header -->
+    <header class="max-w-3xl">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs">
+        <a
+          href={`/categories/${slugify(category)}/`}
+          class="rounded-md bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          {category}
+        </a>
+
+        {
+          testedVersion && (
+            <span class="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono font-medium text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              Tested: {testedVersion}
+            </span>
+          )
+        }
+      </div>
+
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        {title}
+      </h1>
+
+      <p class="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+        {description}
+      </p>
+
+      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+        <span>
+          Published <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        </span>
+        {
+          updatedDate && (
+            <span>
+              Updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+            </span>
+          )
+        }
+        <span>{readMinutes} min read</span>
+      </div>
+    </header>
+
+    {
+      heroImage && (
+        <div class="mt-8 max-w-3xl overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+          <img
+            src={heroImage}
+            alt={title}
+            class="h-auto w-full object-cover"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+      )
+    }
+
+    <div class="max-w-3xl">
+      <AdSlot slotType="top" />
+    </div>
+
+    <!-- Main Content + Sticky ToC -->
+    <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_240px]">
+      <div class="min-w-0">
+        <TableOfContents headings={headings} variant="mobile" />
+
+        <div
+          class="prose prose-slate dark:prose-invert max-w-none prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-emerald-600 prose-a:no-underline hover:prose-a:underline dark:prose-a:text-emerald-400 prose-code:before:content-none prose-code:after:content-none prose-code:rounded prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:text-[0.85em] prose-code:font-medium dark:prose-code:bg-slate-800/80"
+        >
+          <slot />
+        </div>
+
+        <AdSlot slotType="inArticle" />
+
+        <!-- Official Sources Box -->
+        {
+          sources && sources.length > 0 && (
+            <section
+              aria-labelledby="official-sources-heading"
+              class="mt-10 rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900/60"
+            >
+              <h2
+                id="official-sources-heading"
+                class="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100"
+              >
+                <svg
+                  class="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                  />
+                </svg>
+                Official Sources &amp; References
+              </h2>
+              <ul class="mt-3 space-y-2 text-sm">
+                {sources.map((src) => (
+                  <li>
+                    <a
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 text-emerald-700 hover:underline dark:text-emerald-400"
+                    >
+                      <span>{src.title}</span>
+                      <span aria-hidden="true" class="text-xs">&nearr;</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <!-- Verification Footer Note -->
+        <p class="mt-6 border-t border-slate-200 pt-4 text-xs italic text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          Verified against official documentation, release notes, and issue trackers.
+        </p>
+
+        <!-- Tags -->
+        <div class="mt-6 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Tags:</span>
+          {
+            tags.map((tag) => (
+              <a
+                href={`/tags/${slugify(tag)}/`}
+                class="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs text-slate-600 transition-colors hover:border-emerald-500 hover:text-emerald-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-emerald-500 dark:hover:text-emerald-400"
+              >
+                #{tag}
+              </a>
+            ))
+          }
+        </div>
+
+        <AdSlot slotType="bottom" />
+      </div>
+
+      <aside class="hidden lg:block">
+        <TableOfContents headings={headings} variant="sidebar" />
+      </aside>
+    </div>
+  </article>
+
+  <!-- Lightweight copy button script for all code blocks -->
+  <script is:inline>
+    (function () {
+      const codeBlocks = document.querySelectorAll('.prose pre');
+      codeBlocks.forEach(function (pre) {
+        if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrapper')) {
+          return;
+        }
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrapper';
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-code-btn';
+        btn.setAttribute('aria-label', 'Copy code to clipboard');
+        btn.textContent = 'Copy';
+
+        btn.addEventListener('click', async function () {
+          const code = pre.querySelector('code');
+          const text = code ? code.innerText : pre.innerText;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = 'Copied!';
+            setTimeout(function () {
+              btn.textContent = 'Copy';
+            }, 1800);
+          } catch {
+            btn.textContent = 'Error';
+          }
+        });
+
+        wrapper.appendChild(btn);
+      });
+    })();
+  </script>
+</BaseLayout>

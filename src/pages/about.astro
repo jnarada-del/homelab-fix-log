@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout
+  title="About"
+  description="Learn how Homelab Fix Log documents reproducible, version-verified troubleshooting guides for self-hosted infrastructure and smart homes."
+>
+  <section class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+      About {SITE.title}
+    </h1>
+
+    <div class="prose prose-slate dark:prose-invert mt-6 max-w-none">
+      <p>
+        <strong>{SITE.title}</strong> is an independent technical publication focused on
+        reproducible troubleshooting, upgrade recovery, and version-specific configuration guides
+        for self-hosted homelab environments.
+      </p>
+
+      <h2>Editorial Focus &amp; Verification</h2>
+      <p>
+        Self-hosted software moves quickly. A configuration snippet that worked six months ago can
+        silently break after a database migration, Docker Compose schema change, or firmware
+        update. Every guide published on {SITE.title} follows a strict verification standard:
+      </p>
+      <ul>
+        <li>
+          <strong>Explicit Version Tagging:</strong> Articles record the exact software or firmware
+          release tested (for example, <code>Home Assistant 2026.12</code> or{' '}
+          <code>Immich v1.123.0</code>) so you know immediately whether a fix applies to your
+          stack.
+        </li>
+        <li>
+          <strong>Reproducible Logs &amp; Commands:</strong> We include exact error strings,
+          terminal outputs, and copyable YAML/shell blocks rather than vague summaries.
+        </li>
+        <li>
+          <strong>Primary Source Grounding:</strong> Every troubleshooting guide links back to
+          official documentation, upstream release notes, and public issue trackers.
+        </li>
+      </ul>
+
+      <h2>Topics We Cover</h2>
+      <p>
+        Our primary coverage spans <strong>Home Assistant</strong> (Zigbee, Matter, Add-ons, and
+        database maintenance), <strong>Immich</strong> (Docker upgrades, PostgreSQL/pgvector
+        migrations, hardware transcoding), <strong>Proxmox VE</strong> (LXC passthrough, ZFS,
+        networking), <strong>Docker</strong>, and low-power <strong>Mini PC hardware</strong>.
+      </p>
+
+      <h2>Corrections &amp; Feedback</h2>
+      <p>
+        If a newer upstream release changes a flag, environment variable, or migration path, please
+        reach out via our <a href="/contact">Contact page</a> or email{' '}
+        <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> with the article URL and
+        software version.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

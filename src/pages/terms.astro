@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+
+const effectiveDate = 'December 9, 2026';
+---
+
+<BaseLayout
+  title="Terms & Technical Disclaimer"
+  description="Terms of use and technical disclaimer for Homelab Fix Log guides, terminal commands, server configurations, and self-hosting tutorials."
+>
+  <section class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+      Terms &amp; Technical Disclaimer
+    </h1>
+    <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+      Effective Date: {effectiveDate}
+    </p>
+
+    <div class="prose prose-slate dark:prose-invert mt-6 max-w-none">
+      <p>
+        By accessing and using <strong>{SITE.title}</strong> ({SITE.siteUrl}), you agree to be
+        bound by these Terms of Use and Technical Disclaimer.
+      </p>
+
+      <h2>1. Informational &amp; Educational Purpose Only</h2>
+      <p>
+        All tutorials, shell commands, Docker Compose configurations, YAML snippets, and
+        troubleshooting steps on {SITE.title} are provided for general informational and
+        educational purposes only.
+      </p>
+
+      <h2>2. Backup &amp; System Administration Responsibility</h2>
+      <p>
+        Modifying server configurations, databases (such as PostgreSQL or SQLite), storage pools,
+        hypervisors, or Zigbee/Matter coordinators carries inherent risk, including potential data
+        loss, service downtime, or hardware misconfiguration.
+      </p>
+      <ul>
+        <li>
+          Always create verified backups or VM snapshots before running database migrations,
+          firmware updates, or destructive commands (e.g., <code>docker volume</code>,{' '}
+          <code>zfs</code>, or <code>rm</code> operations).
+        </li>
+        <li>
+          Review all commands and adapt file paths, device IDs, and environment variables to match
+          your specific environment before executing them.
+        </li>
+      </ul>
+
+      <h2>3. Version Drift &amp; No Warranty</h2>
+      <p>
+        While we record the exact tested software version on our guides and verify steps against
+        official documentation and release notes, open-source software evolves continuously. All
+        content is provided &ldquo;as is&rdquo; without warranty of any kind, express or implied,
+        including fitness for a particular purpose or uninterrupted availability.
+      </p>
+
+      <h2>4. Limitation of Liability</h2>
+      <p>
+        In no event shall {SITE.title} or its authors be liable for any direct, indirect,
+        incidental, consequential, or special damages—including loss of data, hardware failure, or
+        downtime—arising out of or in connection with the use of any guide or code snippet on this
+        website.
+      </p>
+
+      <h2>5. Intellectual Property</h2>
+      <p>
+        Original written content on {SITE.title} is protected by copyright. Short configuration
+        snippets and shell commands provided in articles may be freely adapted for your personal or
+        internal homelab setups. All third-party product names, logos, and trademarks belong to
+        their respective owners.
+      </p>
+
+      <h2>6. Contact</h2>
+      <p>
+        Questions regarding these terms may be sent to{' '}
+        <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

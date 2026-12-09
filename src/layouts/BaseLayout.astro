@@ -1,0 +1,29 @@
+---
+import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SearchModal from '../components/SearchModal.astro';
+import { SITE } from '../config';
+import '../styles/global.css';
+
+export interface Props extends HeadProps {}
+
+const headProps = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE.lang} class="scroll-smooth">
+  <head>
+    <BaseHead {...headProps} />
+  </head>
+  <body
+    class="flex min-h-screen flex-col bg-white text-slate-900 selection:bg-emerald-200 selection:text-slate-900 dark:bg-slate-950 dark:text-slate-100 dark:selection:bg-emerald-800 dark:selection:text-white"
+  >
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <SearchModal />
+  </body>
+</html>

@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts, slugify } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tagMap = new Map<string, { label: string; posts: typeof posts }>();
+
+  for (const post of posts) {
+    for (const tag of post.data.tags) {
+      const key = slugify(tag);
+      const existing = tagMap.get(key);
+      if (existing) {
+        existing.posts.push(post);
+      } else {
+        tagMap.set(key, { label: tag, posts: [post] });
+      }
+    }
+  }
+
+  return Array.from(tagMap.entries()).map(([tagSlug, data]) => ({
+    params: { tag: tagSlug },
+    props: { tagLabel: data.label, posts: data.posts },
+  }));
+}
+
+interface Props {
+  tagLabel: string;
+  posts: Awaited<ReturnType<typeof getPublishedPosts>>;
+}
+
+const { tagLabel, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`Tag: #${tagLabel}`}
+  description={`Homelab troubleshooting guides and error fixes tagged with #${tagLabel} on Homelab Fix Log.`}
+>
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <div class="border-b border-slate-200 pb-6 dark:border-slate-800">
+      <a href="/blog" class="text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400">
+        &larr; All Guides
+      </a>
+      <h1 class="mt-2 font-mono text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+        #{tagLabel}
+      </h1>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        {posts.length} {posts.length === 1 ? 'guide' : 'guides'} tagged with #{tagLabel}.
+      </p>
+    </div>
+
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  </section>
+</BaseLayout>

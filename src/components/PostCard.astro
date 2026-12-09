@@ -1,0 +1,66 @@
+---
+import { formatDate, estimateReadingTime, slugify, type BlogPost } from '../utils/posts';
+
+export interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, category, tags, testedVersion } = post.data;
+const readMinutes = estimateReadingTime(post.body);
+---
+
+<article
+  class="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-all hover:border-emerald-500/50 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-emerald-500/40"
+>
+  <div>
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <a
+        href={`/categories/${slugify(category)}/`}
+        class="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+      >
+        {category}
+      </a>
+      {
+        testedVersion && (
+          <span class="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+            {testedVersion}
+          </span>
+        )
+      }
+    </div>
+
+    <h2
+      class="mt-3 text-lg leading-snug font-semibold text-slate-900 group-hover:text-emerald-600 dark:text-slate-100 dark:group-hover:text-emerald-400"
+    >
+      <a href={`/blog/${post.id}/`} class="focus:outline-none">
+        {title}
+      </a>
+    </h2>
+
+    <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+      {description}
+    </p>
+  </div>
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
+    <div class="flex items-center gap-2">
+      <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+      <span aria-hidden="true">&middot;</span>
+      <span>{readMinutes} min read</span>
+    </div>
+
+    <div class="flex flex-wrap gap-1.5">
+      {
+        tags.slice(0, 2).map((tag) => (
+          <a
+            href={`/tags/${slugify(tag)}/`}
+            class="font-mono text-[11px] text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400"
+          >
+            #{tag}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</article>

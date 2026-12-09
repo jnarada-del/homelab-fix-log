@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { CATEGORIES, SITE } from '../config';
+import { getPublishedPosts, slugify } from '../utils/posts';
+
+const posts = await getPublishedPosts();
+const recentPosts = posts.slice(0, 6);
+
+const categoryCounts = CATEGORIES.map((cat) => ({
+  name: cat,
+  slug: slugify(cat),
+  count: posts.filter((p) => p.data.category === cat).length,
+}));
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <section class="border-b border-slate-200 bg-slate-50/60 py-12 sm:py-16 dark:border-slate-800 dark:bg-slate-900/30">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="max-w-3xl">
+        <div
+          class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-medium text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+          Version-Verified Homelab Troubleshooting
+        </div>
+        <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
+          Fix self-hosted breakages without guessing.
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+          Reproducible error fixes, upgrade migration notes, and hardware guides for{' '}
+          <strong class="font-medium text-slate-900 dark:text-slate-100">Home Assistant</strong>,{' '}
+          <strong class="font-medium text-slate-900 dark:text-slate-100">Immich</strong>,{' '}
+          <strong class="font-medium text-slate-900 dark:text-slate-100">Proxmox</strong>,{' '}
+          <strong class="font-medium text-slate-900 dark:text-slate-100">Docker</strong>, and mini PCs.
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href="/blog"
+            class="inline-flex items-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+          >
+            Browse All Guides
+          </a>
+          <button
+            type="button"
+            onclick="document.getElementById('open-search-btn')?.click()"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Search Error Codes
+            <kbd class="rounded border border-slate-200 px-1.5 py-0.5 font-mono text-[11px] text-slate-500 dark:border-slate-700">
+              /
+            </kbd>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Pills -->
+      <div class="mt-8 flex flex-wrap gap-2">
+        {
+          categoryCounts.map((cat) => (
+            <a
+              href={`/categories/${cat.slug}/`}
+              class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-emerald-500 hover:text-emerald-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-emerald-500 dark:hover:text-emerald-400"
+            >
+              <span>{cat.name}</span>
+              <span class="font-mono text-[11px] text-slate-400">({cat.count})</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+        Latest Fix Logs
+      </h2>
+      <a
+        href="/blog"
+        class="text-sm font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+      >
+        View all &rarr;
+      </a>
+    </div>
+
+    {
+      recentPosts.length > 0 ? (
+        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {recentPosts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      ) : (
+        <p class="mt-6 text-sm text-slate-500">No guides published yet.</p>
+      )
+    }
+
+    <AdSlot slotType="bottom" />
+  </section>
+</BaseLayout>

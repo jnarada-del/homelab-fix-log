@@ -1,0 +1,38 @@
+---
+import { SITE } from '../config';
+
+export interface Props {
+  slotType: 'top' | 'inArticle' | 'bottom';
+  class?: string;
+}
+
+const { slotType, class: className = '' } = Astro.props;
+const publisherId = SITE.adsensePublisherId;
+const slotId = SITE.adSlots[slotType];
+const isConfigured = Boolean(publisherId && publisherId.trim().length > 0);
+---
+
+{
+  isConfigured && (
+    <aside
+      aria-label="Advertisement"
+      class:list={[
+        'my-6 flex min-h-[90px] w-full items-center justify-center overflow-hidden rounded-lg border border-slate-200/70 bg-slate-50/50 p-2 dark:border-slate-800/70 dark:bg-slate-900/30',
+        className,
+      ]}
+    >
+      <ins
+        class="adsbygoogle block w-full"
+        style="display:block; text-align:center;"
+        data-ad-client={publisherId}
+        data-ad-slot={slotId || undefined}
+        data-ad-format={slotType === 'inArticle' ? 'fluid' : 'auto'}
+        data-ad-layout={slotType === 'inArticle' ? 'in-article' : undefined}
+        data-full-width-responsive="true"
+      />
+      <script is:inline>
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </aside>
+  )
+}

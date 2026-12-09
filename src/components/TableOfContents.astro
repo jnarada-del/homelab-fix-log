@@ -1,0 +1,59 @@
+---
+export interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  headings: Heading[];
+  variant?: 'sidebar' | 'mobile';
+}
+
+const { headings, variant = 'sidebar' } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{
+  tocHeadings.length > 0 && variant === 'sidebar' && (
+    <nav aria-label="Table of Contents" class="sticky top-24">
+      <h2 class="text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-slate-100">
+        On this page
+      </h2>
+      <ul class="mt-3 space-y-2 border-l border-slate-200 text-xs dark:border-slate-800">
+        {tocHeadings.map((h) => (
+          <li class={h.depth === 3 ? 'pl-5' : 'pl-3'}>
+            <a
+              href={`#${h.slug}`}
+              class="block leading-snug text-slate-600 transition-colors hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400"
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+{
+  tocHeadings.length > 0 && variant === 'mobile' && (
+    <details class="mb-6 rounded-lg border border-slate-200 bg-slate-50 p-3.5 lg:hidden dark:border-slate-800 dark:bg-slate-900/60">
+      <summary class="cursor-pointer text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-slate-100">
+        Table of Contents
+      </summary>
+      <ul class="mt-3 space-y-1.5 border-l border-slate-200 pl-3 text-xs dark:border-slate-700">
+        {tocHeadings.map((h) => (
+          <li class={h.depth === 3 ? 'pl-3' : ''}>
+            <a
+              href={`#${h.slug}`}
+              class="block py-0.5 text-slate-600 hover:text-emerald-600 dark:text-slate-300 dark:hover:text-emerald-400"
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}

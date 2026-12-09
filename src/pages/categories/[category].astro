@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { CATEGORIES, type Category } from '../../config';
+import { getPublishedPosts, slugify } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return CATEGORIES.map((category) => ({
+    params: { category: slugify(category) },
+    props: {
+      category,
+      posts: posts.filter((post) => post.data.category === category),
+    },
+  }));
+}
+
+interface Props {
+  category: Category;
+  posts: Awaited<ReturnType<typeof getPublishedPosts>>;
+}
+
+const { category, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`${category} Guides`}
+  description={`Troubleshooting guides, error fixes, and version-verified notes for ${category} in self-hosted homelab environments.`}
+>
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <div class="border-b border-slate-200 pb-6 dark:border-slate-800">
+      <a
+        href="/categories"
+        class="text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+      >
+        &larr; All Categories
+      </a>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+        {category}
+      </h1>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        {posts.length} {posts.length === 1 ? 'guide' : 'guides'} in this category.
+      </p>
+    </div>
+
+    {
+      posts.length > 0 ? (
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      ) : (
+        <p class="mt-8 text-sm text-slate-500 dark:text-slate-400">
+          No guides published in {category} yet. Check back soon.
+        </p>
+      )
+    }
+  </section>
+</BaseLayout>
