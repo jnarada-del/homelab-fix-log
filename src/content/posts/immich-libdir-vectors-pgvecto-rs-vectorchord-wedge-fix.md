@@ -69,7 +69,7 @@ A tag name is the only trustworthy inventory: the image either contains `vectors
 | `14-vectorchord0.4.3` | no | 0.4.3 | The lean tag the docs suggest after a successful migration |
 | `16-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0` | yes (0.3.0) | 0.4.3 | Highest pgvecto.rs version ever shipped; good bridge donor on PG16 |
 | `16-vectorchord0.5.3-pgvector0.8.1` | no | 0.5.3 | First tag where a pgvecto.rs database is a dead end |
-| `16-vectorchord1.1.1-pgvector0.8.5` | no | 1.1.1 | Current "latest VectorChord" pairing for PG16 |
+| `16-vectorchord1.1.1-pgvector0.8.5` | no | 1.1.1 | VectorChord 1.1.1 with pgvector 0.8.5 |
 | `16`/`17`/`18`/`19-vectorchord1.5.0-pgvector0.8.7` | no | 1.5.0 | Newest line; PG 19 tags appeared 2026-12-03 |
 
 Every tag whose name contains `pgvectors` stops at VectorChord **0.4.3**. There is no `0.5.3-pgvectors`, no `1.1.1-pgvectors`, and there never was — the pgvecto.rs packages simply stopped being added when VectorChord moved to 0.5.0. Immich's own docs make the same assumption when they say pgvecto.rs is only needed "during the migration", and the compose file reflects it: the migration image is the default, the lean image is the destination.
@@ -243,7 +243,7 @@ DROP EXTENSION IF EXISTS vectors CASCADE;
 DROP SCHEMA    IF EXISTS vectors CASCADE;
 ```
 
-7. **Cut over and throw the bridge away.** Change `database.image` back to an official tag — `16-vectorchord0.5.3-pgvector0.8.1`, or `16-vectorchord1.1.1-pgvector0.8.5` if you want the newer line — `docker compose up -d`, and delete the bridge image. Nothing about it should survive in your compose file.
+7. **Cut over and throw the bridge away.** Change `database.image` back to an official tag — `16-vectorchord0.5.3-pgvector0.8.1`, or `16-vectorchord1.5.0-pgvector0.8.7` for the newest line — `docker compose up -d`, and delete the bridge image. Nothing about it should survive in your compose file.
 
 With ~35,000 assets and ~51,000 faces, one report in [discussion #29984](https://github.com/immich-app/immich/discussions/29984) describes this as the only route that got out, and it matches the source: both jaws close on every official tag.
 
