@@ -261,6 +261,13 @@ const jsonLd = {
 
   <!-- Lightweight copy button script for all code blocks -->
   <script is:inline>
+    // Defer in-article images so the first screen stays light
+    document.querySelectorAll('.prose img').forEach(function (img) {
+      img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
+    });
+  </script>
+  <script is:inline>
     (function () {
       const codeBlocks = document.querySelectorAll('.prose pre');
       codeBlocks.forEach(function (pre) {
