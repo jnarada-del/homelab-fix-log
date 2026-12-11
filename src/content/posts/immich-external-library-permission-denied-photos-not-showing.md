@@ -2,6 +2,7 @@
 title: "Immich External Library Permission Denied: Photos Not Showing (EACCES Fix)"
 description: "Fix Immich external library scans that abort with EACCES permission denied: verify Docker UID, repair Synology ACLs, map NFS squash, and know the v4 fix."
 pubDate: 2026-12-09
+updatedDate: 2026-12-11
 category: "Immich"
 tags:
   - immich
@@ -100,6 +101,8 @@ A maintainer explained the mechanism in #12713: the scan relied on `fast-glob`, 
 
 That is also why deleting the offending subfolder and rescanning made the missing photos appear in #13253: once the walker could get past that point, everything after it was queued normally.
 
+![Isometric illustration of a conveyor of photo tiles stopped by one dark locked folder block, with the tiles behind it left unqueued](/images/immich-external-library-permission-denied-1.jpg)
+
 ## Step 1 — Confirm what the container can actually see
 
 Do not guess at ownership from the host. Check from inside the server container, which is what performs the scan:
@@ -117,6 +120,8 @@ Find every unreadable directory with bash builtins (no extra tooling required in
 docker exec -it immich_server bash -lc \
   'for d in /mnt/photos/*/; do [ -r "$d" ] || echo "UNREADABLE: $d"; done'
 ```
+
+![Isometric illustration of a white server container floating above a mounted stack of photo folders, inspected with a magnifier over a storage array](/images/immich-external-library-permission-denied-2.jpg)
 
 The documentation recommends the same container-first check when validating an import path: `docker exec -it immich_server bash`, then `ls` the mounted path. If you run separate worker containers, the mount and the permissions must exist there too.
 
@@ -172,6 +177,8 @@ docker inspect immich_server --format '{{.Config.User}}'
 
 If that prints a UID, your `chown` target is that UID, not `1000` and not your login user.
 
+![Isometric illustration of a key-shaped token passing along a dashed line between a host machine and a container, with a folder latch opening](/images/immich-external-library-permission-denied-3.jpg)
+
 ## Step 4 — Synology DSM: ACLs beat `chmod`
 
 On DSM 5.0 and later, shared folder permissions are Windows ACL by default. That means `chmod` and `chown` can report success and change nothing about access. A folder with an ACL shows a trailing `+`:
@@ -196,6 +203,8 @@ sudo /usr/syno/bin/synoacltool -get /volume1/photo
 # [1] user:immich:allow:r-x---a-R-c--:fd-- (level:0)
 ```
 
+![Isometric illustration of a folder wrapped in three translucent access-control plates clamped on, linked by a cord to a user badge](/images/immich-external-library-permission-denied-4.jpg)
+
 The `fd` flags in that entry are what make it inherit to files and subfolders. Without inheritance you have fixed one directory and left every nested folder behind.
 
 Notes that save an afternoon:
@@ -211,6 +220,8 @@ NFS authorises by numeric UID/GID, not by name. Two things break an Immich scan 
 **1. Root squashing.** On Linux NFS servers, `root_squash` is the default: "uid 0 is normally mapped to a different id: the so-called anonymous or nobody uid", 65534 by default, overridable with `anonuid`/`anongid`, and `all_squash` maps every request the same way. If your container is reading as root and the export squashes root, the read arrives as `nobody` and dies with `EACCES`.
 
 **2. The identity simply does not exist on the server.** Synology's own guidance for AUTH_SYS exports is that the client must use the same numeric UID and GID as the NAS, otherwise the client falls back to "others" permissions. Its Squash options are the lever: *No mapping*, *Map root to admin/guest*, *Map all users to admin/guest*.
+
+![Isometric illustration of two server racks linked across a gap, with an identity badge changing into a shield midway and a faded badge falling away](/images/immich-external-library-permission-denied-5.jpg)
 
 Check the mount options Immich actually sees, on the Docker host:
 
@@ -257,6 +268,8 @@ After the change, trigger a full pass rather than waiting for the nightly job:
 ```bash
 docker compose logs -f --tail=100 immich_server
 ```
+
+![Isometric illustration of photo tiles flowing in order from a tray into a rising timeline stack of image cards](/images/immich-external-library-permission-denied-6.jpg)
 
 On v3.x, a clean run has no `Unable to run job handler` lines. On v4.0.0-rc.x, expect warnings for genuinely unreadable paths — that is the new, non-fatal behavior, logged with the template `Unable to walk ${path}: ${message}`:
 

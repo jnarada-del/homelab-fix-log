@@ -2,6 +2,7 @@
 title: 'Proxmox VE 9.3 rpool "zpool upgrade": GRUB rescue After a ZFS Feature Upgrade'
 description: 'Proxmox VE 9.3 ships ZFS 2.4, and zpool upgrade on a GRUB-booted rpool is one way: which pool features break GRUB, how to check, and how to recover.'
 pubDate: 2026-12-11
+updatedDate: 2026-12-11
 category: "Proxmox"
 tags:
   - proxmox
@@ -59,6 +60,8 @@ The warning in `zpool status` appears on every pool that could take new features
 
 Proxmox's own words are blunt: *"Do not upgrade your rpool if your system is still booted with GRUB, as this will render your system unbootable. This includes systems installed before Proxmox VE 5.4, and systems booting with legacy BIOS boot."* The three stated costs are a GRUB-booted root pool that stops booting, a pool that an older kernel can no longer import, and a pool that an older Proxmox ISO can no longer import for repair — the last one now lands harder, because the ISO you would reach for is an 8.x one that is out of support.
 
+![Isometric illustration of a server block with two boot paths, one clean mint path and one ending at an amber warning triangle](/images/proxmox-ve-9-zpool-upgrade-rpool-grub-rescue-1.jpg)
+
 ## What `zpool upgrade` is about to switch on
 
 `zpool upgrade` with no arguments only lists; the change comes from `zpool upgrade rpool` or `zpool upgrade -a`. What it can enable is whatever your running ZFS module supports and your pool does not yet have. The output tells you so, and the note at the top is the whole policy:
@@ -92,11 +95,15 @@ Two details in there decide the outcome:
 
 The features that hurt a GRUB-booted pool are the ones that are *not* read-only compatible: `raidz_expansion`, `head_errlog`, `vdev_zaps_v2`, `draid`, `blake3`, `extensible_dataset`, and `longname` (which pulls in `extensible_dataset`). A pool with any of those active is not merely unreadable in read-write mode by older software — it is unreadable, full stop, for anything whose implementation does not know the feature.
 
+![Isometric illustration of a pool block with a row of feature toggle levers, some engaged in mint and others flat, one ringed in amber](/images/proxmox-ve-9-zpool-upgrade-rpool-grub-rescue-2.jpg)
+
 ## Why GRUB is the weak link, in two separate places
 
 ### 1. GRUB's ZFS reader has a whitelist
 
 GRUB's `grub-core/fs/zfs/zfs.c` walks the pool's metadata and compares every feature it finds against a compiled-in list. When it meets an unknown feature whose value is 1, it gives up and reports the device as an unrecognised filesystem — the failure mode documented in GRUB bug #58555, where `grub-probe -t fs_label -d /dev/sda3` answered `grub-probe: error: unknown filesystem.` and the verbose log showed the feature that stopped it. That is the `unknown filesystem` you see at the rescue prompt.
+
+![Isometric illustration of a narrow reader slot refusing feature tiles that bounce off its edges](/images/proxmox-ve-9-zpool-upgrade-rpool-grub-rescue-3.jpg)
 
 The whitelist is not a single list. OpenZFS ships two compatibility sets, and Proxmox's ZFS 2.4 package installs both next to the generic ones:
 
@@ -148,6 +155,8 @@ dpkg -l grub-common | tail -1
 ```
 
 If steps 1–3 say GRUB and step 4 says anything before `2.12-9+deb13u1`, the config-generation trap is live on that host already, before you touch a pool.
+
+![Isometric illustration of a gear wheel and a configuration slab above a pool block, with the dashed link between them interrupted by an amber break](/images/proxmox-ve-9-zpool-upgrade-rpool-grub-rescue-4.jpg)
 
 ## If you need a feature anyway: cap the pool first
 
@@ -210,6 +219,8 @@ mount -o rbind /run   /media/RESCUE/run
 chroot /media/RESCUE
 ```
 
+![Isometric illustration of a server opened for rescue, data folders lifted through the hatch and a chip reconnected by a mint cable outside](/images/proxmox-ve-9-zpool-upgrade-rpool-grub-rescue-5.jpg)
+
 3. **Repair the boot chain the way this host is built.** `proxmox-boot-tool status` decides it: if it prints the ESP list, run `proxmox-boot-tool reinit`; if it answers `E: /etc/kernel/proxmox-boot-uuids does not exist.`, mount the ESP and run `grub-install /dev/sdX`.
 4. **Then check the config, not just the bootloader.** This is the step that separates a fix from a loop: `grep -m1 -o 'root=ZFS=[^ ]*' /boot/grub/grub.cfg`. A repaired GRUB with an entry that still says `root=ZFS=/ROOT/pve-1` will fail again. Either update `grub-common` to trixie's current build so `10_linux` uses `findmnt`, or — on a UEFI host — move the ESP to `systemd-boot`, which never touches ZFS: `proxmox-boot-tool init /dev/sdX2`, then `proxmox-boot-tool status` should no longer list `grub`. Legacy-BIOS hosts have no `systemd-boot` option and must stay on GRUB with a working config generator.
 5. **After booting back in, import once more from the initramfs** if the pool does not come up: `zpool import -f rpool`. The installer environment has a different `hostid`, which the wiki calls out explicitly.
@@ -217,6 +228,8 @@ chroot /media/RESCUE
 ## Rollback
 
 - **There is no downgrade for pool features.** `zpool upgrade` is not reversible in place; the rollback is a restore of the host from backup onto a pool that was never upgraded, or a reinstall. Take the `vzdump`/PBS backup before the command, and copy `${DB_DATA_LOCATION}`-style host config — `/etc/pve`, `/etc/network/interfaces`, `/etc/default/grub.d/` — with it.
+
+![Isometric illustration of backup crates on a platform with one crate lifted by a mint return arrow beside an empty grey disk bay](/images/proxmox-ve-9-zpool-upgrade-rpool-grub-rescue-6.jpg)
 - **Keep an ISO whose ZFS is at least as new as the pool.** After the upgrade, the rescue medium is part of your recovery plan; an 8.x ISO is not one.
 - **A kernel rollback only works within the pool's feature range.** The forum case that keeps coming up: a host did a raidz expansion, then developed unrelated stability problems, and the owner could no longer go back to the older kernel because it did not support `raidz_expansion` — "I can't downgrade to 8 due to the expansion and can't make 9 work". Upgrade the pool only after the kernel you are running has proven itself for a while, not in the same window as the release upgrade.
 - **For non-root pools the risk is smaller but the door is the same.** Upgrading `rpool-backup` or a VM pool does not break boot, but it does remove the option of importing that pool from an older kernel or an older ISO.

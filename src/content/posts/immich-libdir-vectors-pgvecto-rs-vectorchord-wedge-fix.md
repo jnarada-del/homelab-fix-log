@@ -2,6 +2,7 @@
 title: 'Immich v3 "could not access file $libdir/vectors": Fix the pgvecto.rs to VectorChord Wedge'
 description: 'Fix Immich v3 "could not access file $libdir/vectors": why no official image ships both VectorChord 0.5.3 and pgvecto.rs, and the bridge that ends the wedge.'
 pubDate: 2026-12-10
+updatedDate: 2026-12-11
 category: "Immich"
 tags:
   - immich
@@ -59,6 +60,8 @@ The error is not about the Immich version, it is about which of the two librarie
 
 Two of those rows are the whole article. The rest of it is how each one fails and how to get out.
 
+![Isometric illustration of a database cylinder and a module block jammed into one slot with an amber wedge forced between them](/images/immich-libdir-vectors-pgvecto-rs-vectorchord-wedge-fix-1.jpg)
+
 ## Every official tag, and the gap at 0.5.3
 
 A tag name is the only trustworthy inventory: the image either contains `vectors.so` or it does not, and that decides whether your catalog can be read at all.
@@ -84,6 +87,8 @@ curl -s -H "Authorization: Bearer $TOKEN" "https://ghcr.io/v2/immich-app/postgre
 ```
 
 If the output ends at 0.4.3, the gap is real for you too.
+
+![Isometric illustration of a shelf of identical database cylinders with one empty gap left in the middle of the row](/images/immich-libdir-vectors-pgvecto-rs-vectorchord-wedge-fix-2.jpg)
 
 ## The 30-second diagnosis that works while the library is missing
 
@@ -111,6 +116,8 @@ WHERE c.relname IN ('clip_index', 'face_index');
 ```
 
 Read it like this: `type_schema = vectors` or `amname = vectors` means your catalog is still pinned to pgvecto.rs. `typname = vector` with `amname = vchordrq` means the migration is done and you are on a different problem.
+
+![Isometric illustration of a database cylinder probed with a slim mint tool that reads a small network of nodes beside it](/images/immich-libdir-vectors-pgvecto-rs-vectorchord-wedge-fix-3.jpg)
 
 <div class="callout callout-warning">
   <div class="callout-title">If step 2 works but <code>SELECT indexdef FROM pg_indexes</code> does not</div>
@@ -207,6 +214,8 @@ Build it with `docker compose build database` after pointing `database.image` at
   <p>The image builds <code>/etc/postgresql/postgresql.conf</code> at container start by copying a template, and the non-pgvectors template hardcodes <code>shared_preload_libraries = 'vchord.so'</code>. Loading both is mandatory: without <code>vectors.so</code> the columns cannot be read, and without <code>vchord.so</code> the server refuses with <code>vchord must be loaded via shared_preload_libraries.</code> If you prefer not to rebuild, the same template ends with <code>include_if_exists '&lt;PGDATA&gt;/postgresql.override.conf'</code>, so a file at <code>/var/lib/postgresql/data/postgresql.override.conf</code> containing <code>shared_preload_libraries = 'vchord.so, vectors.so'</code> wins over the line above it.</p>
 </div>
 
+![Isometric illustration of two database cylinders on separate platforms joined by a white bridge block carrying a mint module](/images/immich-libdir-vectors-pgvecto-rs-vectorchord-wedge-fix-4.jpg)
+
 ### The sequence
 
 1. **Cold backup first.** Stop the stack, copy `${DB_DATA_LOCATION}` somewhere else, and keep a `pg_dumpall` too. Everything below is recoverable from that copy in minutes; nothing below is recoverable without it.
@@ -281,6 +290,8 @@ Both routes rely on the implicit `CREATE CAST (vector AS real[])` that pgvecto.r
 
 If you see `Reindexed` twice and no `58P01` after it, the database no longer needs pgvecto.rs. If the log stops at `Reindexing clip_index` for a long time on a large library, that is the documented behaviour, not a hang — the docs specifically say to give it time.
 
+![Isometric illustration of mint index tiles being re-sorted from a loose pile into neat columns above a database cylinder](/images/immich-libdir-vectors-pgvecto-rs-vectorchord-wedge-fix-5.jpg)
+
 ## Rollback
 
 - **The copy of `${DB_DATA_LOCATION}`** is the rollback. Stop the stack, put the folder back, and point `database.image` at whatever tag was running before. Photos in `UPLOAD_LOCATION` were never part of this.
@@ -288,6 +299,8 @@ If you see `Reindexed` twice and no `58P01` after it, the database no longer nee
 - **Downgrading Immich is not supported**, and after VectorChord it is forbidden below 1.133.0. Restore the database, do not try to install an older server over a migrated schema.
 - **Do not restore a newer Postgres major into an older one.** If you moved from PG14 to PG16 for the newer VectorChord tags, an old data directory is the only way back.
 - **After the cutover**, keep the bridge image out of the compose file. If it stays pinned by accident, you will be running an unsupported image with an obsolete extension forever.
+
+![Isometric illustration of a clear snapshot cube lifted off a database cylinder stack and a curved mint return arrow looping back to it](/images/immich-libdir-vectors-pgvecto-rs-vectorchord-wedge-fix-6.jpg)
 
 ## Frequently asked questions
 

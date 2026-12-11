@@ -2,14 +2,16 @@
 title: "Fix Zigbee2MQTT 'Adapter disconnected' Error After Home Assistant 2026.12 Update"
 description: "Resolve Zigbee2MQTT EmberZNet EZSP to Ember driver crashes and USB coordinator disconnects after updating Home Assistant 2026.12 on mini PCs."
 pubDate: 2026-12-05
-updatedDate: 2026-12-08
 category: "Home Assistant"
 tags:
   - zigbee2mqtt
   - home-assistant
   - ember
   - sonoff-dongle-e
+updatedDate: 2026-12-11
 testedVersion: "Home Assistant 2026.12"
+heroImage: "/images/home-assistant-zigbee2mqtt-ember-coordinator-fix.jpg"
+heroImageAlt: "Isometric illustration of a USB Zigbee dongle in a dock with a coiled cable, sending dashed signal arcs to three smart-home device cubes"
 sources:
   - title: "Zigbee2MQTT Adapters Documentation (Ember)"
     url: "https://www.zigbee2mqtt.io/guide/adapters/ember.html"
@@ -39,6 +41,8 @@ When Zigbee2MQTT attempts to boot with a mismatched driver or outdated NCP firmw
 <span class="term-err">[2026-12-05 14:12:19] error: z2m: Failed to start zigbee-herdsman</span>
 <span class="term-err">[2026-12-05 14:12:19] error: zh:ezsp:uart: Adapter disconnected, stopping</span></div>
 
+![Isometric illustration of a USB dongle pulled half out of a hub socket with an amber warning triangle between them](/images/home-assistant-zigbee2mqtt-ember-coordinator-fix-1.jpg)
+
 ## EZSP vs. Ember Driver Comparison
 
 | Setting / Requirement | Legacy `ezsp` Driver | Modern `ember` Driver |
@@ -47,6 +51,8 @@ When Zigbee2MQTT attempts to boot with a mismatched driver or outdated NCP firmw
 | Minimum NCP Firmware | EmberZNet 6.10.x – 7.3.x | EmberZNet 7.4.0+ |
 | Default Baud Rate | `115200` | `115200` (or `460800` if flashed) |
 | Long-term Support | Deprecated / Removed | Active & Recommended |
+
+![Isometric illustration of two adapter modules in slots, the left one dark and switched off, the right one white with a lit mint face](/images/home-assistant-zigbee2mqtt-ember-coordinator-fix-2.jpg)
 
 ## Step 1: Switch to Persistent USB Device Paths
 
@@ -61,6 +67,8 @@ Look for your Silicon Labs or Sonoff device path, such as:
 ```text
 /dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_V2_xxxx-if00
 ```
+
+![Isometric illustration of a USB cable routed to a socket fixed to a rail by a mint clamp, with a faded copy of a looser socket behind](/images/home-assistant-zigbee2mqtt-ember-coordinator-fix-3.jpg)
 
 ## Step 2: Update `configuration.yaml` for Ember
 
@@ -78,6 +86,8 @@ serial:
   <div class="callout-title">Tip — Hardware Flow Control</div>
   <p>Set <code>rtscts: false</code> unless you specifically flashed firmware compiled with hardware RTS/CTS flow control enabled. Mismatched flow control is the #1 cause of silent timeouts on USB-UART bridges.</p>
 </div>
+
+![Isometric illustration of a configuration slab with a lever swung from a dark position into a mint module slot](/images/home-assistant-zigbee2mqtt-ember-coordinator-fix-4.jpg)
 
 ## Step 3: Verify Coordinator Startup
 
@@ -100,3 +110,5 @@ Home Assistant automatically discovers USB Zigbee dongles and may prompt or sile
 1. Open **Settings → Devices & Services** in Home Assistant.
 2. Confirm **Zigbee Home Automation** is either removed or explicitly **Ignored** for that USB stick.
 3. Unplug and replug the USB dongle (prefer a USB 2.0 extension cable away from USB 3.0 SSD enclosures to avoid 2.4 GHz interference).
+
+![Isometric illustration of two application workstations reaching for one USB dongle, one link blocked by a partition](/images/home-assistant-zigbee2mqtt-ember-coordinator-fix-5.jpg)

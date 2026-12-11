@@ -8,7 +8,10 @@ tags:
   - docker
   - postgresql
   - pgvector
+updatedDate: 2026-12-11
 testedVersion: "Immich v1.123.0"
+heroImage: "/images/immich-upgrade-pgvecto-rs-migration-fix.jpg"
+heroImageAlt: "Isometric illustration of a blue PostgreSQL cylinder on a white platform with a restart arrow looping around it and a mint anchor pin"
 sources:
   - title: "Immich Official Upgrade & Release Notes"
     url: "https://immich.app/docs/install/upgrading"
@@ -41,6 +44,8 @@ Typical failure signatures look like this:
 <span class="term-err">immich_postgres | DETAIL: The data directory was initialized by PostgreSQL version 14, which is not compatible with this version 16.</span>
 <span class="term-err">immich_server   | Error: Vector extension mismatch or relation "vectors" does not exist</span></div>
 
+![Isometric illustration of a container cube caught in a restart loop with an amber warning triangle beside it](/images/immich-upgrade-pgvecto-rs-migration-fix-1.jpg)
+
 ## Common Causes & Recovery Paths
 
 | Symptom in Logs | Root Cause | Safe Fix |
@@ -48,6 +53,8 @@ Typical failure signatures look like this:
 | `initialized by PostgreSQL version 14` | Postgres major tag bumped (e.g. `pg14` &rarr; `pg16`) without dump/restore | Pin previous Postgres image tag or run `pg_dumpall` migration |
 | `could not access file "$libdir/vectors"` | Switched between `tensorchord/pgvecto-rs` and standard `pgvector` image | Restore matching `ghcr.io/immich-app/postgres` image tag |
 | `Permission denied` on `/var/lib/postgresql/data` | Host bind mount UID changed after backup restore | Fix ownership with `chown -R 999:999` on DB data directory |
+
+![Isometric illustration of two database cylinders with mismatched mating lugs and a gap between them](/images/immich-upgrade-pgvecto-rs-migration-fix-2.jpg)
 
 ## Step 1: Stop the Stack & Snapshot the Database Directory
 
@@ -58,6 +65,8 @@ docker compose down
 sudo cp -a ./postgres ./postgres.bak-$(date +%F)
 ```
 
+![Isometric illustration of data folder blocks copied from one platform into a sealed transparent case on another](/images/immich-upgrade-pgvecto-rs-migration-fix-3.jpg)
+
 ## Step 2: Pin the Official Immich Postgres Image
 
 Ensure your `docker-compose.yml` uses the official Immich-maintained PostgreSQL image with the exact major version matching your existing `PG_VERSION` file:
@@ -67,6 +76,8 @@ cat ./postgres/PG_VERSION
 ```
 
 Then update the `database` service in `docker-compose.yml` to match that major version (for example, `14-vectorchord0.3.0-pgvectors0.2.0` or the tag documented for your release):
+
+![Isometric illustration of a container block pinned in place on a rail while an identical block slides freely beside it](/images/immich-upgrade-pgvecto-rs-migration-fix-4.jpg)
 
 ```yaml
 services:
@@ -105,3 +116,5 @@ docker compose up -d
 
 <div class="terminal-output"><span class="term-ok">immich_postgres | LOG: database system is ready to accept connections</span>
 <span class="term-ok">immich_server   | [Nest] LOG [Bootstrap] Immich Server is listening on http://[::]:2283</span></div>
+
+![Isometric illustration of a database block and an application block coupled on a track, the database block lit first](/images/immich-upgrade-pgvecto-rs-migration-fix-5.jpg)

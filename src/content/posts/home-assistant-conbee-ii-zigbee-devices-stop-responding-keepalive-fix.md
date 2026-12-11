@@ -2,6 +2,7 @@
 title: "ConBee II Zigbee Devices Stop Responding After Home Assistant 2026.10: The 0x0025 Keep-Alive Fix in 2026.12"
 description: "ConBee II Zigbee devices go unavailable hours after a Home Assistant 2026.10 update. zigpy 2.3.0 sends APS-encrypted keep-alive replies; 2026.12 reverts it."
 pubDate: 2026-12-10
+updatedDate: 2026-12-11
 category: "Home Assistant"
 tags:
   - zha
@@ -53,6 +54,8 @@ draft: false
 | **HA 2026.10.0 – 2026.11.3** — zigpy-deconz 1.0.0 / 1.1.1 sends the reply with `SECURITY_ENABLED` (APS link key) | ConBee II: `APS_NO_ACK`, rejoin loop, then a silent RX stall | Restore a 2026.9.x backup, migrate the radio, or wait for 2026.12 |
 | **HA 2026.12.0 / 2026.12.1** — zigpy-deconz 1.1.2 reverts #277, reply goes out with the network key again | ConBee II | Upgrade; no YAML, no re-pairing, no firmware change |
 
+![Isometric illustration of a USB Zigbee coordinator sending signal arcs to a sensor block, with one reply blocked by a dark shield plate](/images/home-assistant-conbee-ii-zigbee-devices-stop-responding-keepalive-fix-1.jpg)
+
 ## Version matrix: what each patch actually pins
 
 Every row below was read from `homeassistant/components/zha/manifest.json` in that HA tag, then from `pyproject.toml` in the matching `zigpy/zha` tag. This is the only reliable way to know whether a given 2026.11 patch is still exposed.
@@ -68,6 +71,8 @@ Every row below was read from `homeassistant/components/zha/manifest.json` in th
 | **2026.12.1** | 2026-12-07 | 2.5.2 | 2.5.2 | **1.1.2** | Revert included; current stable |
 
 The trap is the middle rows: `zigpy-deconz 1.0.0` is not the culprit by itself. It has supported the `APS_Encryption` transmit option since PR #277 (2026-07-28) and it shipped in 2026.9.3 too, where nothing breaks — because zigpy 2.2.0 never asked it to encrypt a keep-alive reply. The trigger is the zigpy side in 2026.10.0.
+
+![Isometric illustration of three firmware chips in cradles on a rail, the middle chip dark and lifted out of its cradle](/images/home-assistant-conbee-ii-zigbee-devices-stop-responding-keepalive-fix-2.jpg)
 
 ## Check which side of the line you are on
 
@@ -90,6 +95,8 @@ The trap is the middle rows: `zigpy-deconz 1.0.0` is not the culprit by itself. 
 ```
 
 `zigpy_deconz` **1.0.0 or 1.1.1 on a ConBee II is the affected combination**. `1.1.2` is the fixed one.
+
+![Isometric illustration of a diagnostic panel showing a small network graph being inspected with a magnifier](/images/home-assistant-conbee-ii-zigbee-devices-stop-responding-keepalive-fix-3.jpg)
 
 ### With a shell (HAOS Terminal & SSH add-on or a container install)
 
@@ -134,6 +141,8 @@ The stall itself is quieter. In the capture posted by a second reporter (68 devi
   <p>The coordinator still answers ZDO requests, still reports the network as connected, and the USB device stays enumerated with no kernel event. A ZHA reload does <strong>not</strong> recover it; physically replugging the stick does, for another few hours. That is why restarting Home Assistant "fixes" it long enough to look like a flaky stick.</p>
 </div>
 
+![Isometric illustration of a dark display slab with a broken signal line crossing it and a small amber warning triangle at its base](/images/home-assistant-conbee-ii-zigbee-devices-stop-responding-keepalive-fix-4.jpg)
+
 ## Why the reply fails: the mechanism, in order
 
 1. **zigpy 2.1.0** (HA 2026.8.0, zigpy#1829) registers the Keep Alive server cluster `0x0025` on coordinator endpoint 1, and answers `TCKeepAliveBase` / `TCKeepAliveJitter` reads.
@@ -168,6 +177,8 @@ else:
   <div class="callout-title">How firm is the link? Read this before quoting a cause</div>
   <p>The revert is confirmed and shipped; the <strong>causal chain to the RX stall is described by the zigpy maintainer as a suspected link</strong>, not a proven one — zigpy#1984 marks the ConBee path as “suspected, not proven, link to home-assistant/core#188325”. What is established: 2026.9.3 is stable, 2026.10.0–2026.11.3 is not, every 2026.10+ failure report shows the APS-encrypted keep-alive path, and reverting it removed the rejoins and the <code>APS_NO_ACK</code> errors for the reporter who backported it. Treat “the ConBee firmware is broken” as wrong and “the 2026.10 reply requirement is the trigger” as right.</p>
 </div>
+
+![Isometric illustration of two small radio towers exchanging a padlock badge, one tower turning away as the badge drops](/images/home-assistant-conbee-ii-zigbee-devices-stop-responding-keepalive-fix-5.jpg)
 
 ## Fix: move to 2026.12.0 or later
 
@@ -228,6 +239,8 @@ Three options, in the order I would take them.
 | Rejoin loop stopped | `ha core logs \| grep "unknown cluster: 0x0025"` | No new entries after startup |
 | Devices stay available | Settings → Devices & services → ZHA → device list | No new `unavailable` overnight |
 | Stick still detected | Settings → System → Hardware | ConBee II present, `/dev/serial/by-id/usb-dresden_elektronik_...` |
+
+![Isometric illustration of a USB coordinator on a stand with clean signal arcs reaching three device blocks around it](/images/home-assistant-conbee-ii-zigbee-devices-stop-responding-keepalive-fix-6.jpg)
 
 ## The bottom line
 
