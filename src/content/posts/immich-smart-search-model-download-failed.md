@@ -84,7 +84,7 @@ Two consequences follow directly. First, the server log never contains the reaso
   <p>The server line ends at <code>failed with status 500: Internal Server Error</code>. The sentence that tells you what happened — <code>clearing cache: MaxRetryError(…)</code>, <code>clearing cache: 404 Client Error</code>, <code>clearing cache: … CL_OUT_OF_RESOURCES …</code> — is printed by the <code>immich_machine_learning</code> container. <code>docker compose logs immich-machine-learning</code> is the first command to run, not the last.</p>
 </div>
 
-![Isometric illustration of a circular arrow loop passing a crate through a shredder and ending at a small red stop block](/images/immich-smart-search-model-download-failed-2.jpg)
+![Isometric illustration of a circular arrow loop passing a crate through a shredder and ending at a small amber stop block](/images/immich-smart-search-model-download-failed-2.jpg)
 
 ## Path A: give the container the network once
 
