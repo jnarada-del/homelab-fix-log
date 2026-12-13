@@ -192,7 +192,7 @@ Most "NPM returns 413 on Immich" threads repeat the same advice — add `client_
 client_max_body_size          2000m;
 ```
 
-I checked that line in tags **v2.9.22, v2.10.4, v2.11.3, v2.12.6 and v2.17.1**, so it is not a recent addition. NPM therefore accepts bodies up to **2 GB** out of the box. If a 30 MB photo or a 90 MB video fails through NPM, NPM is not the wall — something in front of it is.
+That line is present in tags **v2.9.22, v2.10.4, v2.11.3, v2.12.6 and v2.17.1**, so it is not a recent addition. NPM therefore accepts bodies up to **2 GB** out of the box. If a 30 MB photo or a 90 MB video fails through NPM, NPM is not the wall — something in front of it is.
 
 Above 2 GB, the fix is the proxy host's Advanced tab, whose contents the template inserts at **server** level (`{{ advanced_config }}` sits inside the `server` block, before `location /`), so the directive is valid exactly where you paste it:
 
@@ -221,7 +221,7 @@ Two details from that page change the diagnosis. The **Maximum Upload Size** set
 
 A **Cloudflare Tunnel** public hostname is not a way around it. Tunnel hostnames are proxied records, so the same plan limit applies; `cloudflared` has no upload-size option to raise. Issue #23620 is the clean example: on v2.2.2, through cloudflared on the Free plan, uploads above 100 MB returned `413: Payload Too Large`, the maintainer's answer was to check `client_max_body_size`, and the reporter's actual fix was to configure **multiple network URLs** in the app so that uploads from home went to the LAN address and bypassed Cloudflare entirely.
 
-The trade-offs, in the order I would take them:
+The trade-offs, in the order worth trying:
 
 - **LAN URL for uploads, public URL for the rest.** Immich's mobile app supports several server URLs and switches by network; no exposure, no plan change. Remote uploads still hit the cap.
 - **DNS-only (grey cloud) on the upload hostname.** Removes the cap and removes Cloudflare's protection from that name at the same time — your origin address becomes public DNS. Acceptable for a photo server you already expose by port, harmful if Cloudflare was the reason you had no open ports.
