@@ -50,7 +50,7 @@ draft: false
 
 ![Isometric illustration of a long slab linking five glossy discs with a translucent rail, and a single disc standing alone on its own small slab outlined in red](/images/proxmox-ve-9-raidz-expansion-zpool-attach-1.jpg)
 
-Five commands look like "add a disk", and three of them do something other than what the typist expects. Find your line before you type it.
+Six command forms look like "add a disk", and half of them do something other than what the typist expects. Find your line before you type it.
 
 | What you type | Pool it lands on | What ZFS really does | Verdict |
 | :--- | :--- | :--- | :--- |
@@ -58,7 +58,7 @@ Five commands look like "add a disk", and three of them do something other than 
 | `zpool attach tank raidz1-0 sdg` | RAIDZ, feature `disabled` | Refuses: `raidz_expansion feature must be enabled in order to attach a device to raidz` | Enable the feature, then repeat |
 | `zpool add tank sdg` | RAIDZ | Refuses: `mismatched replication level: pool uses raidz and new vdev is disk` | Safe, and it is the last safe moment |
 | `zpool add -f tank sdg` | RAIDZ | Creates a single-disk top-level vdev striped beside the RAIDZ. No redundancy on that disk, and no way to remove it | **Never** |
-| `zpool attach rpool rpool-0 sde2` | Mirror `rpool` | Turns the 2-way mirror into a 3-way mirror. Fault tolerance up, capacity unchanged | Not an expansion — the installer's default layout grows this way |
+| `zpool attach rpool mirror-0 sde2` | Mirror `rpool` | Turns the 2-way mirror into a 3-way mirror. Fault tolerance up, capacity unchanged | Not an expansion — the installer's default layout grows this way |
 | `zpool attach rpool raidz1-0 sde3` | RAIDZ `rpool`, `proxmox-boot-tool` | Same expansion as row 1, but you must also give partition 2 an ESP | Works — see the root-pool section |
 | `zpool attach rpool raidz1-0 sde3` | RAIDZ `rpool`, plain GRUB reading ZFS | Feature becomes active; GRUB cannot read the pool on the next boot | **Unbootable host** |
 | `zpool replace tank sda sdg` | RAIDZ, larger disk | Resilver, then capacity only after *every* disk in the vdev is replaced | The older, slower route — still valid |
