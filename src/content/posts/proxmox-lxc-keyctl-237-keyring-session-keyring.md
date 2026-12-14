@@ -215,7 +215,8 @@ Work through this in order; each step removes a guess.
 docker run --rm hello-world
 
 # 2. If it does, look at what the runtime said about the keyring
-journalctl -u docker --no-pager | grep -i 'KeyctlJoinSessionKeyring'
+#    (runc's warning lands under the daemon that spawned it, docker or containerd)
+journalctl --no-pager | grep -i 'KeyctlJoinSessionKeyring'
 
 # 3. If it does not, read the guest's own opinion before touching the host
 systemctl --version | head -1
