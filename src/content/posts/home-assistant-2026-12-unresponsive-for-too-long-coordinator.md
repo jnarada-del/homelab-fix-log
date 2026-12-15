@@ -104,7 +104,7 @@ The same diff removes a guard in both `UpdateFailed` sites:
                  )
 ```
 
-Through 2026.11.3 that guard meant the exception was raised only while the coordinator still believed it was healthy. Once it had failed, the condition was false and the coordinator quietly returned `copy.deepcopy(self.device.raw_properties)` — the last snapshot it had. The entity kept showing a stale temperature instead of going unavailable. From 2026.12.0 the update keeps failing until a reply arrives, so the entity tells you the truth. If your dashboard suddenly shows `unavailable` where it used to show a frozen number, that is the change you are seeing.
+Through 2026.11.3 that guard meant the exception was raised only while the coordinator still believed it was healthy. Once it had failed, the condition was false, `_async_update_data` returned the last snapshot it had, and `_async_refresh` read that return as success — logging `Fetching gree-office data recovered` for a unit that had not said a word. What you got was flapping: unavailable, then available with stale data, then unavailable again, with a recovery line in between that was not a recovery. From 2026.12.0 the update keeps failing until a reply actually arrives, so the entity stays unavailable for as long as the silence lasts. If your dashboard used to show a frozen temperature where it now shows `unavailable`, that is the change you are seeing.
 
 ### 3. The first unreachable failure moved from error to info
 
