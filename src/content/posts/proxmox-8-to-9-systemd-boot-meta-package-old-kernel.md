@@ -1,7 +1,7 @@
 ---
 title: 'Proxmox VE 8 to 9 "systemd-boot meta-package installed": Remove It, Then Fix the ESP Still Booting 6.8'
 description: 'pve8to9 FAILs on the systemd-boot meta-package, then Proxmox VE 9 boots kernel 6.8. What the warning means, how to test the ESP, and how to repair it.'
-pubDate: 2026-12-16
+pubDate: 2026-12-17
 updatedDate: 2026-12-16
 category: "Proxmox"
 tags:
@@ -40,7 +40,7 @@ sources:
     url: "https://forum.proxmox.com/threads/pve-9-how-to-clean-up-remnants-of-old-uninstalled-kernels-in-boot-initramfs-throwing-warnings-when-updated.186950/"
   - title: "Proxmox Support Forum 180354 — Proxmox server not booting kernel 6.17.9 (ESP list with a stale UUID)"
     url: "https://forum.proxmox.com/threads/proxmox-server-not-booting-kernel-6-17-9.180354/"
-draft: true
+draft: false
 ---
 
 **Short answer:** The `FAIL: systemd-boot meta-package installed` line is about a package that owns the ESP behind Proxmox's back, not about your bootloader being systemd-boot — on ZFS on root with UEFI and Secure Boot off, `systemd-boot` stays your bootloader and `proxmox-boot-tool` stays the thing that writes to the ESP. Removing the meta-package is the documented step and it does not break boot, as long as `systemd-boot-tools` and `systemd-boot-efi` remain installed. The old 6.8.12 kernel you land on after the upgrade is a separate failure: `proxmox-boot-tool` skipped the ESP sync, most often because the ESP has no vfat filesystem UUID (it shows up as `data`), so the new kernel sits in `/boot` and never reaches the partition the firmware boots from.
