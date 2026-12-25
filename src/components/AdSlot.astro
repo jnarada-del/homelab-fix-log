@@ -9,7 +9,8 @@ export interface Props {
 const { slotType, class: className = '' } = Astro.props;
 const publisherId = SITE.adsensePublisherId;
 const slotId = SITE.adSlots[slotType];
-const isConfigured = Boolean(publisherId && publisherId.trim().length > 0);
+// 승인 뒤 광고 자리 번호까지 넣어야 칸이 보인다. 그전에는 빈 칸을 만들지 않는다.
+const isConfigured = Boolean(publisherId && publisherId.trim().length > 0 && slotId);
 ---
 
 {

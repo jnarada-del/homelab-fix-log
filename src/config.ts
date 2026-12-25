@@ -29,7 +29,7 @@ export const SITE = {
    * Google AdSense Publisher ID (e.g. 'ca-pub-1234567890123456').
    * Leave empty ('') until approved; AdSlot components stay hidden/empty when unset.
    */
-  adsensePublisherId: '',
+  adsensePublisherId: 'ca-pub-3309024406467177',
   /** Optional AdSense slot IDs per placement */
   adSlots: {
     top: '',
