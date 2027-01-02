@@ -135,7 +135,7 @@ Read it as a loop with five steps:
 
 Two details from the report are worth keeping in mind: the file content stayed correct in the test (the loop rewrites the same bytes), and `initial_sync: true` does not change the outcome. With `- ./src:/app/src` in place of the long form, watch prints the "won't be monitored" warning and does not loop.
 
-![Isometric illustration of a brushed silver metronome next to a closed circular glass tube loop on a white plinth, with glowing mint cubes circulating and a single frosted amber cube entering through a small glass funnel](/images/docker-compose-watch-infinite-sync-loop-long-syntax-bind-mount-fix-2.jpg)
+![Isometric illustration of a continuous brushed silver loop track on a white plinth with glowing mint-green cubes racing around it in one direction, a small silver arrow at the track start, and a frosted amber cube wedged in the groove at one corner](/images/docker-compose-watch-infinite-sync-loop-long-syntax-bind-mount-fix-2.jpg)
 
 ## Why short syntax is skipped and long syntax is not
 
